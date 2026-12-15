@@ -91,6 +91,12 @@ MAX_SUBJECT_WORDS = 6
 BANNED_PHRASES = ("i noticed", "i was reviewing", "quick look", "would you be open",
                   "leverage", "revolutionize", "cutting-edge", "game-changer",
                   "find it challenging", "find it difficult", "might find it")
+# Matched as whole words only (case-insensitive), so "free" does not flag "freehold".
+BANNED_WHOLE_WORDS = ("free", "no cost", "discount", "guarantee", "i saw that")
+BANNED_WHOLE_WORD_PATTERNS = [
+    (phrase, re.compile(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", re.IGNORECASE))
+    for phrase in BANNED_WHOLE_WORDS
+]
 OFFER_COPY_RUN = 6         # this many words in a row from SILICON_BRICKS_OFFER = copied verbatim
 
 
@@ -109,7 +115,7 @@ def bad_input_reason(page_text):
 # Build the instructions we send to Gemini for one lead.
 # fix_note is added on the retry, to say what was wrong with the first draft.
 def build_prompt(lead, fix_note=None):
-    banned = ", ".join(f'"{p}"' for p in BANNED_PHRASES)
+    banned = ", ".join(f'"{p}"' for p in BANNED_PHRASES + BANNED_WHOLE_WORDS)
     prompt = f"""You are helping Silicon Bricks qualify a sales lead and draft a first outreach email.
 
 WHAT WE OFFER (background only, do not copy this wording):
@@ -154,6 +160,7 @@ Return a JSON object with exactly these fields:
   Then why that situation might make it harder for buyers to picture spaces that are not built yet. Make this specific to the project's type and its audience (for example: office tenants planning a fit-out, luxury buyers judging finishes and views, plot buyers imagining the finished layout) instead of a generic sentence that would fit any developer. Phrase it as a question or a possibility ("might", "could"), never as a claim about their business.
   Then what we do, in your own fresh words (do not copy the offer sentence above).
   Then a low-effort ask, such as offering to turn one floor plan from that project into a sample walkthrough.
+  Do NOT make any offer, promise or commitment other than suggesting that sample walkthrough (no pricing, discounts, guarantees, deadlines or results).
   Do NOT add a sign-off or signature; we add it ourselves.
   Never use these phrases: {banned}.
 """
@@ -356,6 +363,7 @@ def email_problems(result):
 
     text = f"{subject}\n{body}".lower()
     found = [phrase for phrase in BANNED_PHRASES if phrase in text]
+    found += [phrase for phrase, pattern in BANNED_WHOLE_WORD_PATTERNS if pattern.search(text)]
     if found:
         problems.append("banned phrase: " + ", ".join(f'"{phrase}"' for phrase in found))
 
