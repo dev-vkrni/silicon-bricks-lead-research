@@ -34,8 +34,13 @@ STATUS_OPTIONS = [
     "ai_failed",
 ]
 
-# Columns shown in the lead table.
-TABLE_COLUMNS = ["company", "category", "city", "status", "fit_score", "email_subject"]
+# Columns shown in the lead table. "review" shows a warning icon on borderline leads.
+TABLE_COLUMNS = ["review", "company", "category", "city", "status", "fit_score", "email_subject"]
+
+# enrich.py adds this to notes when the fit score is 3, 4 or 5 (same text as BORDERLINE_NOTE there).
+# Deleting it from a lead's notes clears the warning, e.g. once a person has reviewed it.
+BORDERLINE_NOTE = "borderline score - human review"
+BORDERLINE_ICON = "⚠️"
 
 
 # ---------------------------------------------------------------------------
@@ -160,6 +165,10 @@ if leads.empty:
 # Leads with no score count as 0 for filtering and metrics.
 leads["score_for_filter"] = leads["fit_score"].fillna(0)
 
+# Borderline leads: enrich.py flagged them in notes for a human to check.
+leads["borderline"] = leads["notes"].fillna("").astype(str).str.contains(BORDERLINE_NOTE, regex=False)
+leads["review"] = leads["borderline"].map({True: BORDERLINE_ICON, False: ""})
+
 
 # ---------------------------------------------------------------------------
 # 2. Sidebar filters
@@ -196,12 +205,13 @@ st.sidebar.caption(f"Showing {len(filtered)} of {len(leads)} leads")
 # 3. Metrics row (for the filtered leads)
 # ---------------------------------------------------------------------------
 
-col1, col2, col3, col4, col5 = st.columns(5)
+col1, col2, col3, col4, col5, col6 = st.columns(6)
 col1.metric("Total leads", len(filtered))
 col2.metric("Researched", int(is_filled(filtered["researched_at"]).sum()))
 col3.metric("Qualified (score 4+)", int((filtered["score_for_filter"] >= 4).sum()))
 col4.metric("Emails drafted", int(is_filled(filtered["email_draft"]).sum()))
 col5.metric("Needs manual research", int((filtered["status"] == "needs_manual_research").sum()))
+col6.metric("Borderline (needs review)", int(filtered["borderline"].sum()))
 
 
 # ---------------------------------------------------------------------------
@@ -314,7 +324,7 @@ else:
 # ---------------------------------------------------------------------------
 
 st.header("Export")
-export = sorted_leads.drop(columns=["page_text", "score_for_filter"])
+export = sorted_leads.drop(columns=["page_text", "score_for_filter", "borderline", "review"])
 today = datetime.date.today().isoformat()
 
 download1, download2 = st.columns(2)
