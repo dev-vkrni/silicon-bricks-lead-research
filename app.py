@@ -40,6 +40,9 @@ STATUS_OPTIONS = [
     "ai_failed",
 ]
 
+# Statuses that mean a lead passed qualification and moved on to an email.
+QUALIFIED_STATUSES = ["drafted", "approved", "sent", "replied"]
+
 # Columns shown in the lead table. "review" shows a warning icon on borderline leads.
 TABLE_COLUMNS = ["review", "company", "category", "city", "status", "fit_score", "email_subject"]
 
@@ -106,7 +109,10 @@ def blank_to_none(text):
 
 
 # Save the edited fields of one lead back to the database.
+# A lead saved as low_fit loses its email subject and draft.
 def save_lead(lead_id, email_subject, email_draft, status, follow_up_date, notes):
+    if status == "low_fit":
+        email_subject, email_draft = "", ""
     conn = db.get_connection()
     conn.execute(
         """
@@ -235,8 +241,9 @@ st.sidebar.caption(f"Showing {len(filtered)} of {len(leads)} leads")
 col1, col2, col3, col4, col5, col6 = st.columns(6)
 col1.metric("Total leads", len(filtered))
 col2.metric("Researched", int(is_filled(filtered["researched_at"]).sum()))
-col3.metric("Qualified (score 4+)", int((filtered["score_for_filter"] >= 4).sum()))
-col4.metric("Emails drafted", int(is_filled(filtered["email_draft"]).sum()))
+is_qualified = filtered["status"].isin(QUALIFIED_STATUSES)
+col3.metric("Qualified", int(is_qualified.sum()))
+col4.metric("Emails drafted", int((is_qualified & is_filled(filtered["email_draft"])).sum()))
 col5.metric("Needs manual research", int((filtered["status"] == "needs_manual_research").sum()))
 col6.metric("Borderline (needs review)", int(filtered["borderline"].sum()))
 
@@ -354,6 +361,10 @@ else:
 
         if st.button("Save changes", type="primary"):
             save_lead(int(lead_id), email_subject, email_draft, status, follow_up_date, notes)
+            if status == "low_fit":
+                # Drop the edit boxes' old text so they show the cleared subject and draft.
+                st.session_state.pop(f"subject_{lead_id}", None)
+                st.session_state.pop(f"draft_{lead_id}", None)
             st.session_state["save_message"] = f"Saved changes for {lead['company']}."
             st.rerun()  # reload so the table, charts and metrics show the new values
 
