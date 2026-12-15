@@ -1,0 +1,167 @@
+id,company,website,domain,city,category,source_url,research_summary,fit_score,score_reason,angle,email_subject,email_draft,status,follow_up_date,notes,researched_at,created_at
+1,Suncity Projects,https://www.suncityprojects.com,suncityprojects.com,Jaipur,Residential & Mall Developer,https://suncityprojects.com/jewel-of-india-phase-2,"Suncity Projects is a real estate company in North India offering townships, group housing, luxury apartments, shopping malls, and office complexes. They incorporate sustainable practices and advanced construction methods like MIVAN Technology across their developments.",2,"+2 sells or leases units: ""Suncity Projects in North India are famous for offering top-quality amenities, superlative designs, timely completion, guaranteed possessions and handing over of projects ranging from Townships to Group Housing to Luxury Apartments.""",Jewel of India phase-II in Jaipur where residents have taken possession and enjoy 5-star facilities,,,low_fit,,low fit: fit score 2 is below 4 | evidence not counted: mostly_completed_inventory (quote does not describe the project as completed/ready to move/possessed); mostly_completed_inventory (quote does not describe the project as completed/ready to move/possessed),2026-12-15T16:42:28,2026-12-15 11:09:51
+2,Mahima Group,https://www.mahimagroup.com,mahimagroup.com,Jaipur,Residential & Mall Developer,https://www.indiaretailing.com/?p=44432,"Mahima Group is a residential and mall developer in Jaipur that developed three malls—Crystal Palm, Crystal Court, and Crystal Mall—and is involved in residential projects like Mahima's Palm Springs Phase-III and Mahima Florenza.",5,"+3 named project under construction/upcoming/new launch: ""Mahima's Palm Springs Phase-III on Tonk Road (Sahara City Homes) is a new project phase by Mahima Group""
++2 multiple or large-scale projects: ""Mahima Group developed three Jaipur malls: Crystal Palm, Crystal Court and Crystal Mall.""",Mahima's Palm Springs Phase-III on Tonk Road,Mahima's Palm Springs Phase-III,"Hi there,
+
+Mahima's Palm Springs Phase-III is a new phase on Tonk Road.
+
+Buyers looking at a new residential phase often picture finishes, layouts, and views differently before the structure is up.
+
+We convert building drawings into detailed 3D models so buyers can clearly visualize unbuilt spaces.
+
+If it helps, send us one drawing of Mahima's Palm Springs Phase-III and get a first 3D render within 24 hours, free.
+
+[Your Name]
+Silicon Bricks",drafted,,borderline score - human review,2026-12-15T16:42:30,2026-12-15 11:09:51
+3,Akshat Apartments,https://akshatapartments.com,akshatapartments.com,Jaipur,Luxury Residential Developer,https://www.business-standard.com/content/specials/sawai-the-most-luxurious-project-of-jaipur-offer-vertical-villa-living-125011501353_1.html,"Akshat Apartments is a luxury residential developer based in Jaipur, led by MD Mr. Sunil Jain, with over 30 years of experience delivering projects across the city's prime locations. The company focuses on creating community-centric spaces with thoughtful design, timeless elegance, and sustainable practices.",7,"+3 named project under construction/upcoming/new launch: ""Home That Feels Like a Holiday. Hospitality-Inspired Living at Sawai, Jaipur""
++2 sells or leases units: ""Crafting thoughtfully designed homes in the city’s most sought-after locations""
++2 multiple or large-scale projects: ""25+ Projects across Jaipur’s prime locations""","Sawai, a hospitality-inspired living project located at Statue Circle, Jaipur",Sawai hospitality-inspired living in jaipur,"Hi there,
+
+Sawai brings hospitality-inspired living to Statue Circle in Jaipur. 
+
+When buyers look at high-end, concept-driven spaces still on the drawing board, picturing the exact finishes and atmosphere can be tough. 
+
+We turn building drawings into realistic 3D models.
+
+If it helps, send us one drawing of Sawai and get a first 3D render within 24 hours, free.
+
+[Your Name]
+Silicon Bricks",drafted,,evidence not counted: mostly_completed_inventory (quote does not describe the project as completed/ready to move/possessed),2026-12-15T16:42:38,2026-12-15 11:09:51
+4,Manglam Group,https://www.manglamgroup.com,manglamgroup.com,Jaipur,Residential & Commercial Developer,https://www.retail4growth.com/news/lite/manglam-group-unveils-rs-1000-crore-pinkwest-a-mixed-use-destination-with-287-retail-spaces-8151,"Manglam Group is a real estate developer in Jaipur, Rajasthan, offering residential apartments, commercial spaces, townships, farmhouses, and villas. Over 30 years, the company has delivered more than 125 projects and 62 million square feet of development across multiple cities.",7,"+3 named project under construction/upcoming/new launch: ""Manglam Aaradhya Sikar Rd, Jaipur Status Under-Construction""
++2 sells or leases units: ""Elevate your living experience with our exquisite residential flats""
++2 multiple or large-scale projects: ""delivery of over 125+ successful projects across 15 vibrant cities""",Manglam Aaradhya is an under-construction residential apartment project located on Sikar Road in Jaipur.,Manglam Aaradhya on Sikar Road,"Hi there,
+
+Manglam Aaradhya is currently under construction on Sikar Road in Jaipur. When buyers evaluate flats before construction finishes, picturing the exact room layouts and interior spaces can sometimes be difficult.
+
+We convert architectural drawings into detailed 3D models for real estate developers. If it helps, send us one drawing of Manglam Aaradhya and get a first 3D render within 24 hours, free.
+
+[Your Name]
+Silicon Bricks",drafted,,"evidence not counted: -2 ignored, active project exists",2026-12-15T16:43:04,2026-12-15 11:09:51
+5,Bardiya Group,https://www.bardiyagroup.com,bardiyagroup.com,Jaipur,Mall & Commercial Developer,https://village.ai/company/bardiya-group,"Bardiya Group is a commercial developer that built and operates Gaurav Towers, GT Central, and GT Square in Jaipur. They are also developing Bardiya GT Galleria, a new launch commercial project in Malviya Nagar, Jaipur, featuring retail spaces, studio offices, and dining areas.",7,"+3 named project under construction/upcoming/new launch: ""Bardiya GT Galleria is a New Launch commercial development by Bardiya Group in Malviya Nagar, Jaipur""
++2 sells or leases units: ""combining premium retail spaces, studio offices and dining areas""
++2 multiple or large-scale projects: ""Bardiya Group also built and operates Gaurav Towers, GT Central and GT Square in Jaipur.""","Bardiya GT Galleria in Malviya Nagar, Jaipur, combining retail spaces, studio offices and dining areas",Bardiya GT Galleria retail spaces,"Hi there,
+
+For Bardiya GT Galleria in Malviya Nagar, Jaipur, combining retail spaces, studio offices and dining areas across two towers means prospective tenants might struggle to picture the unbuilt layouts and finishes.
+
+We turn building drawings into 3D models for commercial developments. If it helps, send us one drawing of Bardiya GT Galleria and get a first 3D render within 24 hours, free.
+
+[Your Name]
+Silicon Bricks",drafted,,needs edit: copies the offer sentence word for word,2026-12-15T16:43:09,2026-12-15 11:09:51
+6,KGK Realty,https://www.kgkgroup.com,kgkgroup.com,Jaipur,Commercial Developer,https://houssed.com/commercial/jaipur/kgk-realty/kgk-lehariya-149473,"KGK Realty is a commercial and residential developer operating in Jaipur. Their projects include KGK Lehariya, a commercial complex on Tonk Road, and KGK Aahvan, an under-construction residential project in Vaishali Nagar.",5,"+3 named project under construction/upcoming/new launch: ""KGK Lehariya is a commercial complex by KGK Realty on Tonk Road, Jaipur""
++2 sells or leases units: ""KGK Lehariya is a commercial complex by KGK Realty on Tonk Road, Jaipur, with 83 units""",KGK Lehariya is a commercial complex on Tonk Road with 83 units across 4 towers of 8 floors.,KGK Lehariya commercial complex,"Hi there,
+
+KGK Lehariya is a commercial complex on Tonk Road with 83 units across 4 towers of 8 floors. Office tenants planning a fit-out might struggle to visualize the layout across these multiple towers before construction finishes.
+
+We convert building drawings into 3D models so buyers can easily tour the space in advance. If it helps, send us one drawing of KGK Lehariya and get a first 3D render within 24 hours, free.
+
+[Your Name]
+Silicon Bricks",drafted,,borderline score - human review,2026-12-15T16:43:25,2026-12-15 11:09:51
+7,World Trade Park,https://www.wtpjaipur.com,wtpjaipur.com,Jaipur,Mall Owner & Operator,"https://en.wikipedia.org/wiki/World_Trade_Park,_Jaipur","World Trade Park in Jaipur is an iconic shopping and entertainment destination featuring a futuristic glass facade and global-themed interiors such as Roman, Mexican, and Oxford streets. It includes luxury spaces, big atriums, a vibrant food hall, and a high-end multiplex with plush seats.",1,"-3 only operates a finished building: ""WORLD TRADE PARK Jaipur ◆ The Iconic Shopping and Entertainment Destination""",World Trade Park featuring an Eiffel Tower replica and Parisian cafes,,,low_fit,,low fit: fit score 1 is below 4,2026-12-15T16:43:28,2026-12-15 11:09:51
+8,Ashiana Housing,https://www.ashianahousing.com,ashianahousing.com,Jaipur,Residential Developer,https://www.constructionworld.in/latest-construction-news/real-estate-news/ashiana-housing-launches-premium-project-in-jaipur/92194,"Ashiana Housing Ltd is an Indian real estate property developer since 1986, offering senior living, kid-centric, and premium homes. The company has delivered over 19,000 homes and manages projects across locations including Jaipur.",7,"+3 named project under construction/upcoming/new launch: ""Vrinda Gardens, jaipur""
++2 sells or leases units: ""Ashiana Housing Ltd - Indian Real Estate Property Developer since 1986 Senior Citizen Apartments Premium Apartments""
++2 multiple or large-scale projects: ""19000+ homes delivered 30+ Million sq.ft Delivered 23+ Million sq.ft Managing & Maintaining 55+ Projects Across India""","Vrinda Gardens in Jaipur, where visitors appreciate the open area, maintenance, and facilities.",Vrinda Gardens open spaces in Jaipur,"Hi there,
+
+Visitors at Vrinda Gardens in Jaipur often mention the appeal of its open areas, maintenance, and facilities. When prospective residents evaluate these expansive outdoor layouts, they could find it helpful to clearly visualize unbuilt community spaces before construction finishes.
+
+Silicon Bricks converts flat architectural layouts into detailed three-dimensional models. If it helps, send us one drawing of Vrinda Gardens and get a first 3D render within 24 hours, free.
+
+[Your Name]
+Silicon Bricks",low_fit,,evidence not counted: mostly_completed_inventory (quote does not describe the project as completed/ready to move/possessed),2026-12-15T17:52:50,2026-12-15 12:22:41
+9,Pacific Group,https://www.pacificmalls.in,pacificmalls.in,Jaipur,Mall & Commercial Developer,https://propertywala.com/news/commercial/pacific-group-announces-major-mixed-use-development-project-in-jaipur,Pacific Group acquired an 11-acre land parcel in Jaipur to develop a shopping mall and a hotel. The company is currently leasing space to retailers for this mixed-use project.,5,"+3 named project under construction/upcoming/new launch: ""Pacific Mall Jaipur among its malls""
++2 sells or leases units: ""begun leasing space to retailers for the Jaipur project""",Pacific Mall Jaipur is planned to open by late 2026 and Pacific had begun leasing space to retailers.,Pacific Mall Jaipur leasing,"Hi there,
+
+Pacific has been leasing space to retailers for Pacific Mall Jaipur.
+
+Retailers planning a fit-out might want to visualize the unbuilt spaces clearly.
+
+We convert architectural drawings into detailed 3D models for commercial projects.
+
+If it helps, send us one drawing of Pacific Mall Jaipur and get a first 3D render within 24 hours, free.
+
+[Your Name]
+Silicon Bricks",drafted,,borderline score - human review,2026-12-15T17:52:52,2026-12-15 12:22:41
+10,Shubhashish Group,https://www.thehosa.com,thehosa.com,Jaipur,Residential Developer,https://www.constructionworld.in/latest-construction-news/real-estate-news/firm-signs-rs-5-billion-malviya-nagar-development-deal/90892,"Shubhashish Group is a residential developer based in Jaipur that builds apartments, villas, and plots. They have developed over 1 million square feet of area with multiple ongoing and delivered projects.",7,"+3 named project under construction/upcoming/new launch: ""Shubhashish Marina - Sky Vida introduces a higher expression of waterfront living""
++2 sells or leases units: ""TYPE -- All -- Apartments Villas Plots""
++2 multiple or large-scale projects: ""4 DELIVERED PROJECTS 5 ONGOING PROJECTS 1 Million + SQFT. AREA DEVELOPED""",Shubhashish Marina - Sky Vida brings waterfront 3 and 4 BHK residences to Jaipur with expansive views.,Shubhashish Marina waterfront residences,"Hi there,
+
+Shubhashish Marina - Sky Vida brings waterfront 3 and 4 BHK residences to Jaipur with expansive views.
+
+Buyers looking at elevated spaces could struggle to picture the finishes and lakeside atmosphere before construction finishes.
+
+We turn building drawings into realistic 3D models.
+
+If it helps, send us one drawing of Shubhashish Marina - Sky Vida and get a first 3D render within 24 hours, free.
+
+[Your Name]
+Silicon Bricks",drafted,,,2026-12-15T17:52:59,2026-12-15 12:22:41
+11,Riyasat Infra Developers,https://www.riyasatinfra.com,riyasatinfra.com,Jaipur,Plotted Development,https://www.squareyards.com/new-launch-by-capital-infra-in-jaipur,"Riyasat Infra Developers is a real estate developer in Jaipur that has expanded to Navi Mumbai. The company specializes in designing and delivering residential and commercial projects, including integrated townships with world-class infrastructure and amenities.",4,"+2 sells or leases units: ""The Riyasat Sankalp, created by the Riyasat Group, offers NA residential and commercial plots from 1119 square feet.""
++2 multiple or large-scale projects: ""75 + Townships 4001770.93 Sq. Mtr. Area Land Developed""",insufficient info,,,low_fit,,"low fit: angle is ""insufficient info"" | borderline score - human review",2026-12-15T17:53:06,2026-12-15 12:22:41
+12,Chordia Builders,https://www.chordiabuilders.com,chordiabuilders.com,Jaipur,Residential Developer,https://www.squareyards.com/new-launch-by-vanshdeep-builders-in-jaipur,"Chordia Builders is a residential and commercial developer based in Jaipur with over 35 years of experience. The company delivers quality homes, luxury flats, and commercial properties such as Eraya, The Kairo, and Kosmos.",7,"+3 named project under construction/upcoming/new launch: ""Ongoing Project Eraya 3/4/5 BHK Luxury Flats in Mansarovar""
++2 sells or leases units: ""We specialize in offering premium apartments in Mansarovar Jaipur""
++2 multiple or large-scale projects: ""9 Projects Delivered 2500+ Happy Families 35 lac (approx.) sq. ft. of area already delivered""",Ongoing Project Eraya 3/4/5 BHK Luxury Flats in Mansarovar,eraya luxury flats in mansarovar,"Hi there,
+
+Eraya brings 3/4/5 BHK luxury flats to Mansarovar, Jaipur.
+
+Buyers evaluating large luxury residences under construction might wonder how the finishes, natural light, and spacious layouts will truly feel upon completion.
+
+We turn building drawings into realistic 3D models so prospective owners can picture every corner clearly.
+
+If it helps, send us one drawing of Eraya and get a first 3D render within 24 hours, free.
+
+[Your Name]
+Silicon Bricks",drafted,,,2026-12-15T17:53:16,2026-12-15 12:22:41
+13,Trimurty Colonizers and Builders,https://www.trimurty.com,trimurty.com,Jaipur,Luxury Residential Developer,https://www.squareyards.com/new-launch-by-ajay-kumar-arya-in-jaipur,"Trimurty Colonizers and Builders is a real estate developer based in Jaipur, operating since 1995 and delivering over 30 projects. They specialize in premium living spaces and green building principles.",7,"+3 named project under construction/upcoming/new launch: ""The General's Retreat Sardar Patel Marg, C-Scheme, Jaipur 4 & 5 BHK Signature Private Residences""
++2 sells or leases units: ""BUY 3 & 4 BHK Premium Residential Homes""
++2 multiple or large-scale projects: ""Since 1995 we have delivered over 30 projects at some of the primest locations of Jaipur.""","The General's Retreat on Sardar Patel Marg in C-Scheme, Jaipur features 4 & 5 BHK Signature Private Residences.",The General's Retreat residences,"Hi there,
+
+The General's Retreat on Sardar Patel Marg in C-Scheme, Jaipur features 4 & 5 BHK Signature Private Residences.
+
+Buyers evaluating signature residences might find it hard to picture room proportions and finishes before construction is complete.
+
+We turn building plans into detailed 3D models.
+
+If it helps, send us one drawing of The General's Retreat and get a first 3D render within 24 hours, free.
+
+[Your Name]
+Silicon Bricks",drafted,,"needs edit: banned phrase: ""might find it"" | evidence not counted: mostly_completed_inventory (quote does not describe the project as completed/ready to move/possessed)",2026-12-15T17:53:23,2026-12-15 12:22:41
+14,Bhumija Group,https://bhumijagroup.com,bhumijagroup.com,Jaipur,Plotted Development,https://www.squareyards.com/new-launch-by-kotecha-group-in-jaipur,"Bhumija Group is a real estate development company established in 2019 in Jaipur, focused on plotted developments and land spaces. The company operates with a commitment to transparency, legal compliance, and innovative planning.",5,"+3 named project under construction/upcoming/new launch: ""Royal Bhumija Extension Machda, Sikar Road View Project""
++2 sells or leases units: ""Bhumija Group was founded with a vision to redefine land development through innovation""","Royal Bhumija Extension at Machda, Sikar Road",Royal Bhumija Extension at Machda,"Hi there,
+
+Royal Bhumija Extension at Machda, Sikar Road is currently listed among your projects.
+
+Buyers looking at plotted developments often need help picturing how their future layout and spaces will take shape before construction begins.
+
+We turn building drawings into clear 3D models for developers and contractors.
+
+If it helps, send us one drawing of Royal Bhumija Extension and get a first 3D render within 24 hours, free.
+
+[Your Name]
+Silicon Bricks",drafted,,borderline score - human review,2026-12-15T17:53:30,2026-12-15 12:22:41
+15,Ganga Kotecha Group,https://www.gangakotecha.com,gangakotecha.com,Jaipur,Residential Developer,https://m.indiamart.com/kotecha-group,Ganga Kotecha Group is a residential developer with over 20 years of experience building in Jaipur. The company has delivered more than 30 projects and currently lists four ongoing projects in Jaipur.,7,"+3 named project under construction/upcoming/new launch: ""Ganga Kotecha Kanchan Tara is a residential project in C-Scheme, Jaipur, offering 3 and 4 BHK flats""
++2 sells or leases units: ""Ganga Kotecha Kanchan Tara is a residential project in C-Scheme, Jaipur, offering 3 and 4 BHK flats of 1945 to 2870 sq ft""
++2 multiple or large-scale projects: ""Ganga Kotecha Group lists four ongoing projects in Jaipur on its homepage""","Ganga Kotecha Kanchan Tara is a residential project in C-Scheme, Jaipur, offering 3 and 4 BHK flats of 1945 to 2870 sq ft",Ganga Kotecha Kanchan Tara flats,"Hi there,
+
+Ganga Kotecha Kanchan Tara is a residential project in C-Scheme, Jaipur, offering 3 and 4 BHK flats of 1945 to 2870 sq ft.
+
+Buyers looking at apartments still on the drawing board could struggle to picture the exact room sizes and finishes before construction finishes.
+
+We convert architectural drawings into realistic 3D models to help property buyers visualize unbuilt spaces.
+
+If it helps, send us one drawing of Ganga Kotecha Kanchan Tara and get a first 3D render within 24 hours, free.
+
+[Your Name]
+Silicon Bricks",drafted,,,2026-12-15T17:53:33,2026-12-15 12:22:41
+16,ARG Group,https://www.arggroupjaipur.com,arggroupjaipur.com,Jaipur,Residential & Commercial Developer,https://m.indiamart.com/arg-developers,"ARG Group is a realty and infrastructure developer based in Jaipur, Rajasthan, offering residential and commercial establishments such as integrated townships, group housing, shopping malls, and office spaces. The company has delivered numerous projects across cities including Jaipur, Ajmer, and Alwar over its 25-year history.",7,"+3 named project under construction/upcoming/new launch: ""Argone Tonk Road, Near Gopalpura Flyover, Jaipur Construction is in full swing""
++2 sells or leases units: ""ARG Group is rightfully another name for integrity in the world of real estate""
++2 multiple or large-scale projects: ""Having completed 25 projects with 10 under progress and 3 new residential projects in the pipeline""","Argone on Tonk Road, Near Gopalpura Flyover, Jaipur, where construction is in full swing.",Argone construction on Tonk Road,"Hi there,
+
+Construction is currently in full swing at Argone on Tonk Road, Near Gopalpura Flyover in Jaipur.
+
+Buyers looking at apartments in a building that is still going up might struggle to picture the finished rooms and open layouts before the walls are up.
+
+We convert 2D building drawings into realistic 3D models so your clients can easily visualize the spaces.
+
+If it helps, send us one drawing of Argone and get a first 3D render within 24 hours, free.
+
+[Your Name]
+Silicon Bricks",drafted,,evidence not counted: mostly_completed_inventory (quote not found in page text),2026-12-15T17:53:42,2026-12-15 12:22:41

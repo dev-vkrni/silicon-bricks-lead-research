@@ -5,10 +5,16 @@ Run it with:
     streamlit run app.py
 
 It reads leads.db fresh on every run (through db.py) and never sends email.
+
+Demo mode (read-only, for public deployment) is on when leads.db does not
+exist or DEMO_MODE=1. It then reads demo/leads_demo.csv (made by export_demo.py)
+and hides everything that edits data.
 """
 
 import datetime
+import os
 from io import BytesIO
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
@@ -42,17 +48,29 @@ TABLE_COLUMNS = ["review", "company", "category", "city", "status", "fit_score",
 BORDERLINE_NOTE = "borderline score - human review"
 BORDERLINE_ICON = "⚠️"
 
+# Read-only public demo: no database, or DEMO_MODE=1.
+DEMO_CSV = Path(__file__).parent / "demo" / "leads_demo.csv"
+DEMO_MODE = not db.DB_PATH.exists() or os.environ.get("DEMO_MODE") == "1"
+DEMO_BANNER = (
+    "Demo mode: a read-only snapshot. This is an independent student project, "
+    "not affiliated with Silicon Bricks or General Machines. Drafts were never sent."
+)
+
 
 # ---------------------------------------------------------------------------
 # Helper functions
 # ---------------------------------------------------------------------------
 
 # Load all leads from the database into a pandas DataFrame.
+# In demo mode, load the snapshot CSV instead (it has no page_text column).
 def load_leads():
-    db.init_db()  # makes sure the table exists, so an empty database still works
-    conn = db.get_connection()
-    df = pd.read_sql_query("SELECT * FROM leads", conn)
-    conn.close()
+    if DEMO_MODE:
+        df = pd.read_csv(DEMO_CSV)
+    else:
+        db.init_db()  # makes sure the table exists, so an empty database still works
+        conn = db.get_connection()
+        df = pd.read_sql_query("SELECT * FROM leads", conn)
+        conn.close()
     # Whole numbers everywhere; nullable Int64 keeps unscored leads empty instead of NaN/0.
     df["fit_score"] = pd.to_numeric(df["fit_score"], errors="coerce").round().astype("Int64")
     return df
@@ -153,13 +171,22 @@ def to_excel_bytes(df):
 # ---------------------------------------------------------------------------
 
 st.set_page_config(page_title="Silicon Bricks Leads", layout="wide")
+if DEMO_MODE:
+    st.warning(DEMO_BANNER)
 st.title("Silicon Bricks - Lead Research & Outreach")
 st.info("Drafts only. This tool never sends email.")
+
+if DEMO_MODE and not DEMO_CSV.exists():
+    st.error("Demo data not found. Run export_demo.py to create demo/leads_demo.csv.")
+    st.stop()
 
 leads = load_leads()
 
 if leads.empty:
-    st.warning("No leads in the database yet. Run import_leads.py to add some.")
+    if DEMO_MODE:
+        st.warning("The demo snapshot has no leads.")
+    else:
+        st.warning("No leads in the database yet. Run import_leads.py to add some.")
     st.stop()
 
 # Leads with no score count as 0 for filtering and metrics.
@@ -270,53 +297,65 @@ else:
     st.markdown(f"**Notes:** {as_text(lead['notes']) or '-'}")
 
     with st.expander("Source text the AI used", expanded=False):
-        st.text(as_text(lead["page_text"]) or "No page text saved.")
+        if DEMO_MODE:
+            st.text("Not included in the public demo. Evidence quotes are in the score reason.")
+        else:
+            st.text(as_text(lead["page_text"]) or "No page text saved.")
 
-    with st.expander("Add manual research", expanded=False):
-        facts = st.text_area(
-            "Facts you verified (from public sources)", key=f"facts_{lead_id}"
+    if DEMO_MODE:
+        # Read-only: the editable fields as plain text, no manual research, no saving.
+        st.subheader("Email draft")
+        st.markdown(f"**Email subject:** {as_text(lead['email_subject']) or '-'}")
+        st.text(as_text(lead["email_draft"]) or "No draft.")
+        st.markdown(f"**Status:** {as_text(lead['status']) or '-'}")
+        follow_up = as_date(lead["follow_up_date"])
+        st.markdown(f"**Follow-up date:** {follow_up.isoformat() if follow_up else '-'}")
+    else:
+        with st.expander("Add manual research", expanded=False):
+            facts = st.text_area(
+                "Facts you verified (from public sources)", key=f"facts_{lead_id}"
+            )
+            source_url = st.text_input("Source URL", key=f"source_{lead_id}")
+            if st.button("Save research", key=f"save_research_{lead_id}"):
+                if not facts.strip() or not source_url.strip():
+                    st.error("Fill in both the facts and the source URL.")
+                else:
+                    save_manual_research(
+                        int(lead_id), as_text(lead["status"]), as_text(lead["page_text"]),
+                        facts.strip(), source_url.strip(),
+                    )
+                    st.session_state["save_message"] = (
+                        f"Saved manual research for {lead['company']}. "
+                        "Now run: python enrich.py"
+                    )
+                    st.rerun()
+
+        # Editable fields. Each key includes the lead id, so switching
+        # leads shows that lead's own values.
+        st.subheader("Edit")
+        email_subject = st.text_input(
+            "Email subject", as_text(lead["email_subject"]), key=f"subject_{lead_id}"
         )
-        source_url = st.text_input("Source URL", key=f"source_{lead_id}")
-        if st.button("Save research", key=f"save_research_{lead_id}"):
-            if not facts.strip() or not source_url.strip():
-                st.error("Fill in both the facts and the source URL.")
-            else:
-                save_manual_research(
-                    int(lead_id), as_text(lead["status"]), as_text(lead["page_text"]),
-                    facts.strip(), source_url.strip(),
-                )
-                st.session_state["save_message"] = (
-                    f"Saved manual research for {lead['company']}. "
-                    "Now run: python enrich.py"
-                )
-                st.rerun()
+        email_draft = st.text_area(
+            "Email draft", as_text(lead["email_draft"]), height=350, key=f"draft_{lead_id}"
+        )
 
-    # Editable fields. Each key includes the lead id, so switching
-    # leads shows that lead's own values.
-    st.subheader("Edit")
-    email_subject = st.text_input(
-        "Email subject", as_text(lead["email_subject"]), key=f"subject_{lead_id}"
-    )
-    email_draft = st.text_area(
-        "Email draft", as_text(lead["email_draft"]), height=350, key=f"draft_{lead_id}"
-    )
+        # Keep an unexpected stored status selectable instead of crashing.
+        current_status = as_text(lead["status"]) or "new"
+        status_choices = STATUS_OPTIONS if current_status in STATUS_OPTIONS else STATUS_OPTIONS + [current_status]
+        status = st.selectbox(
+            "Status", status_choices, index=status_choices.index(current_status), key=f"status_{lead_id}"
+        )
 
-    # Keep an unexpected stored status selectable instead of crashing.
-    current_status = as_text(lead["status"]) or "new"
-    status_choices = STATUS_OPTIONS if current_status in STATUS_OPTIONS else STATUS_OPTIONS + [current_status]
-    status = st.selectbox(
-        "Status", status_choices, index=status_choices.index(current_status), key=f"status_{lead_id}"
-    )
+        follow_up_date = st.date_input(
+            "Follow-up date (optional)", value=as_date(lead["follow_up_date"]), key=f"follow_{lead_id}"
+        )
+        notes = st.text_area("Notes", as_text(lead["notes"]), key=f"notes_{lead_id}")
 
-    follow_up_date = st.date_input(
-        "Follow-up date (optional)", value=as_date(lead["follow_up_date"]), key=f"follow_{lead_id}"
-    )
-    notes = st.text_area("Notes", as_text(lead["notes"]), key=f"notes_{lead_id}")
-
-    if st.button("Save changes", type="primary"):
-        save_lead(int(lead_id), email_subject, email_draft, status, follow_up_date, notes)
-        st.session_state["save_message"] = f"Saved changes for {lead['company']}."
-        st.rerun()  # reload so the table, charts and metrics show the new values
+        if st.button("Save changes", type="primary"):
+            save_lead(int(lead_id), email_subject, email_draft, status, follow_up_date, notes)
+            st.session_state["save_message"] = f"Saved changes for {lead['company']}."
+            st.rerun()  # reload so the table, charts and metrics show the new values
 
 
 # ---------------------------------------------------------------------------
@@ -324,7 +363,9 @@ else:
 # ---------------------------------------------------------------------------
 
 st.header("Export")
-export = sorted_leads.drop(columns=["page_text", "score_for_filter", "borderline", "review"])
+export = sorted_leads.drop(
+    columns=["page_text", "score_for_filter", "borderline", "review"], errors="ignore"
+)
 today = datetime.date.today().isoformat()
 
 download1, download2 = st.columns(2)
