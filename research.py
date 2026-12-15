@@ -232,26 +232,19 @@ def print_table(conn, lead_ids):
         print(f"{row['company'][:28]:<28} {row['status'] or '':<14} {chars:>6}  {row['notes'] or ''}")
 
 
-# Read the command line options, pick the leads to research, and process them.
-def main():
-    parser = argparse.ArgumentParser(description="Collect public website text for each lead.")
-    parser.add_argument("--limit", type=int, help="process only this many leads")
-    parser.add_argument("--force", action="store_true", help="re-research every lead")
-    args = parser.parse_args()
-
-    # The Windows console cannot show some characters (e.g. "◆"); print "?" instead of crashing.
-    sys.stdout.reconfigure(errors="replace")
-
+# Pick the leads to research and process them. limit: at most this many leads;
+# force: re-research every lead, not only those without page text.
+def run_research(limit=None, force=False):
     init_db()
     conn = get_connection()
 
     query = "SELECT id, company, website FROM leads"
-    if not args.force:
+    if not force:
         query += " WHERE page_text IS NULL OR page_text = ''"
     query += " ORDER BY id"
     leads = conn.execute(query).fetchall()
-    if args.limit is not None:
-        leads = leads[:args.limit]
+    if limit is not None:
+        leads = leads[:limit]
 
     if not leads:
         print("No leads to research. Use --force to research every lead again.")
@@ -266,6 +259,19 @@ def main():
 
     print_table(conn, [lead["id"] for lead in leads])
     conn.close()
+
+
+# Read the command line options and run the research.
+def main():
+    parser = argparse.ArgumentParser(description="Collect public website text for each lead.")
+    parser.add_argument("--limit", type=int, help="process only this many leads")
+    parser.add_argument("--force", action="store_true", help="re-research every lead")
+    args = parser.parse_args()
+
+    # The Windows console cannot show some characters (e.g. "◆"); print "?" instead of crashing.
+    sys.stdout.reconfigure(errors="replace")
+
+    run_research(limit=args.limit, force=args.force)
 
 
 if __name__ == "__main__":

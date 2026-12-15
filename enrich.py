@@ -494,23 +494,15 @@ def enrich_lead(conn, client, lead):
     print(f"    -> drafted ({status})")
 
 
-# Read the command line options, pick the leads, and qualify each one with Gemini.
-def main():
-    parser = argparse.ArgumentParser(description="Qualify researched leads and draft outreach with Gemini.")
-    parser.add_argument("--limit", type=int, help="process only this many leads")
-    parser.add_argument("--force", action="store_true",
-                        help="re-process every researched lead, not only status 'researched' or 'ai_failed'")
-    args = parser.parse_args()
-
-    # The Windows console cannot show some characters; print "?" instead of crashing.
-    sys.stdout.reconfigure(errors="replace")
-
+# Pick the leads and qualify each one with Gemini. limit: at most this many leads;
+# force: re-process every researched lead. Returns False if the API key is missing, else True.
+def run_enrich(limit=None, force=False):
     # Read the API key from .env and stop with a clear message if it's missing (never print it).
     # (.env was already loaded at import time, for GEMINI_MODEL.)
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
         print("Error: GEMINI_API_KEY is not set. Add it to your .env file.")
-        sys.exit(1)
+        return False
     client = genai.Client(
         api_key=api_key,
         http_options=types.HttpOptions(timeout=REQUEST_TIMEOUT_SECONDS * 1000),  # milliseconds
@@ -522,19 +514,19 @@ def main():
 
     # Normally status 'researched' or 'ai_failed'; with --force, every lead that was researched before.
     query = "SELECT id, company, category, page_text FROM leads"
-    if args.force:
+    if force:
         query += " WHERE researched_at IS NOT NULL"
     else:
         query += " WHERE status IN ('researched', 'ai_failed')"
     query += " ORDER BY id"
     leads = conn.execute(query).fetchall()
-    if args.limit is not None:
-        leads = leads[:args.limit]
+    if limit is not None:
+        leads = leads[:limit]
 
     if not leads:
         print("No leads to enrich. Run research.py first, or use --force to redo researched leads.")
         conn.close()
-        return
+        return True
 
     called_ai_before = False
     for number, lead in enumerate(leads, start=1):
@@ -565,6 +557,22 @@ def main():
 
     print_table(conn, [lead["id"] for lead in leads])
     conn.close()
+    return True
+
+
+# Read the command line options and run the enrichment.
+def main():
+    parser = argparse.ArgumentParser(description="Qualify researched leads and draft outreach with Gemini.")
+    parser.add_argument("--limit", type=int, help="process only this many leads")
+    parser.add_argument("--force", action="store_true",
+                        help="re-process every researched lead, not only status 'researched' or 'ai_failed'")
+    args = parser.parse_args()
+
+    # The Windows console cannot show some characters; print "?" instead of crashing.
+    sys.stdout.reconfigure(errors="replace")
+
+    if not run_enrich(limit=args.limit, force=args.force):
+        sys.exit(1)
 
 
 if __name__ == "__main__":
