@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import re
 import sys
 import time
 
@@ -22,9 +23,43 @@ MIN_PAGE_CHARS = 300       # below this, there is not enough text to qualify a l
 # If page_text contains any of these, we probably saved a bot-check or "loading" page.
 BAD_PAGE_PHRASES = ("verifying", "please wait while your request", "enable javascript")
 
-# Every field Gemini must return.
-REQUIRED_FIELDS = ("research_summary", "fit_score", "score_reason", "angle",
-                   "email_subject", "email_draft")
+# Every field Gemini must return. fit_score and score_reason are worked out in code from "evidence".
+REQUIRED_FIELDS = ("research_summary", "evidence", "angle", "email_subject", "email_draft")
+TEXT_FIELDS = ("research_summary", "angle", "email_subject", "email_draft")
+
+# Scoring rubric: criterion key -> (points, label shown in score_reason).
+# Gemini only says WHICH criteria apply and quotes evidence; the points are added up here.
+SCORE_RULES = {
+    "named_project_in_progress":  (3, "named project under construction/upcoming/new launch"),
+    "sells_or_leases_units":      (2, "sells or leases units"),
+    "multiple_or_large_projects": (2, "multiple or large-scale projects"),
+    "markets_visually":           (1, "already markets visually"),
+    "mostly_completed_inventory": (-2, "mostly completed / ready-to-move inventory"),
+    "only_operates_finished_building": (-3, "only operates a finished building"),
+}
+
+# A "project name" made only of these words is a menu label, not a real project.
+GENERIC_PROJECT_WORDS = {
+    "construction", "updates", "update", "upcoming", "ongoing", "new", "launch", "launches",
+    "project", "projects", "completed", "current", "our", "latest", "featured", "residential",
+    "commercial", "properties", "property", "the", "all", "view", "status", "gallery", "and", "&",
+}
+
+# Words that show "multiple or large-scale" with a number, when no digit is used.
+NUMBER_WORDS = {
+    "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+    "fifteen", "twenty", "thirty", "forty", "fifty", "hundred", "hundreds", "thousand",
+    "thousands", "dozen", "dozens", "million", "lakh", "lakhs", "crore", "acre", "acres",
+}
+
+# Email rules checked in code.
+GREETING = "Hi there,"
+MAX_EMAIL_WORDS = 90
+MIN_SUBJECT_WORDS = 3
+MAX_SUBJECT_WORDS = 6
+BANNED_PHRASES = ("i noticed", "i was reviewing", "quick look", "would you be open",
+                  "leverage", "revolutionize", "cutting-edge", "game-changer")
+OFFER_COPY_RUN = 6         # this many words in a row from SILICON_BRICKS_OFFER = copied verbatim
 
 
 # Check whether page_text is usable. Returns a reason string if it is not, or None if it is fine.
@@ -40,10 +75,12 @@ def bad_input_reason(page_text):
 
 
 # Build the instructions we send to Gemini for one lead.
-def build_prompt(lead):
-    return f"""You are helping Silicon Bricks qualify a sales lead and draft a first outreach email.
+# fix_note is added on the retry, to say what was wrong with the first draft.
+def build_prompt(lead, fix_note=None):
+    banned = ", ".join(f'"{p}"' for p in BANNED_PHRASES)
+    prompt = f"""You are helping Silicon Bricks qualify a sales lead and draft a first outreach email.
 
-OUR OFFER:
+WHAT WE OFFER (background only, do not copy this wording):
 {SILICON_BRICKS_OFFER}
 
 LEAD:
@@ -55,38 +92,49 @@ WEBSITE TEXT (the only source of facts you may use):
 {lead['page_text']}
 >>>
 
-RULES:
+GENERAL RULES:
 - Use ONLY the website text above. If something is not in the text, do not claim it.
-- If there is not enough evidence for a field, write "insufficient info" for that field.
-- Never invent clients, prices, results, statistics or any other facts.
+- Never invent clients, prices, results, statistics, people or any other facts.
+- If there is not enough evidence for research_summary or angle, write "insufficient info".
 
 Return a JSON object with exactly these fields:
 
 "research_summary": 2-3 sentences on what the company does, using only facts in the text.
 
-"fit_score": an integer from 1 to 10, using this rubric:
-  +3 if it has under-construction, upcoming or newly launched projects (pre-sales need)
-  +2 if it sells or leases units to buyers or tenants who must visualise spaces
-  +2 if it runs multiple or large-scale projects
-  +1 if it already markets projects visually (renders, videos, virtual tours)
-  Score low if it only operates finished buildings.
+"evidence": a list of scoring criteria that apply, each as an object:
+  {{"criterion": <one key below>, "quote": <exact words copied from the website text>, "project_name": <only for named_project_in_progress>}}
+  Criterion keys:
+  - "named_project_in_progress": the text names a SPECIFIC project (a proper name such as "Skyline Towers") and says it is under construction, upcoming or newly launched. Menu labels or generic phrases like "Construction Updates", "Ongoing Projects" or "New Launches" do NOT count. The quote must contain the project name and its status. Put the name in "project_name".
+  - "sells_or_leases_units": the company sells or leases apartments, villas, plots, offices or shops to buyers or tenants.
+  - "multiple_or_large_projects": the quote must contain a number (e.g. "25 projects", "2 million sq ft", "40 acres") or a list of several named projects. A vague claim like "many projects" does not count.
+  - "markets_visually": the text mentions renders, videos, virtual tours, 3D views or walkthroughs.
+  - "mostly_completed_inventory": the text suggests most of what it offers is completed or ready-to-move.
+  - "only_operates_finished_building": it only runs a finished building (for example a mall operator) with no new development. Never use this together with named_project_in_progress.
+  Quote rules: copy the words EXACTLY as they appear in the text (same spelling and word order), at most 25 words, no paraphrasing. If there is no clear quote for a criterion, leave that criterion out. An empty list is fine. Use each criterion at most once.
 
-"score_reason": a string with one line per rubric point awarded, each with a short quote from the website text as evidence. Example line: +3 upcoming projects: "launching soon in Whitefield"
+"angle": one specific fact from the text to open the email with: a named project plus a concrete detail about it (its stage, its location, or something buyers said). Not just a project name.
 
-"angle": one specific, factual personalisation hook (for example a named project from the text).
+"email_subject": 3-6 words, led by the project name or the specific detail. Lowercase is fine. Must not contain "3D walkthroughs". No hype words.
 
-"email_subject": under 8 words, specific to this company, no hype words.
-
-"email_draft": under 120 words. Plain, friendly and specific. It must mention the angle, explain our offer in one sentence, and end with a low-pressure question. Sign off with exactly:
-{SENDER_SIGNATURE}
+"email_draft": the email body, UNDER {MAX_EMAIL_WORDS} WORDS, written like this:
+  Line 1: exactly "{GREETING}" (never use a person's name from the text).
+  Then a specific observation about the angle: the named project or fact plus its concrete detail.
+  Then why that situation might make it harder for buyers to picture spaces that are not built yet. Phrase this as a question or a possibility ("might", "could"), never as a claim about their business.
+  Then what we do, in your own fresh words (do not copy the offer sentence above).
+  Then a low-effort ask, such as offering to turn one floor plan from that project into a sample walkthrough.
+  Do NOT add a sign-off or signature; we add it ourselves.
+  Never use these phrases: {banned}.
 """
+    if fix_note:
+        prompt += f"\nIMPORTANT, YOUR PREVIOUS ANSWER BROKE SOME RULES:\n{fix_note}\nReturn the full JSON again with these problems fixed. Keep following every rule above.\n"
+    return prompt
 
 
 # Ask Gemini about one lead and return its answer as a Python dictionary.
-def ask_gemini(client, lead):
+def ask_gemini(client, lead, fix_note=None):
     response = client.models.generate_content(
         model=MODEL,
-        contents=build_prompt(lead),
+        contents=build_prompt(lead, fix_note),
         config=types.GenerateContentConfig(response_mime_type="application/json"),
     )
     if not response.text:
@@ -94,8 +142,85 @@ def ask_gemini(client, lead):
     return json.loads(response.text)   # raises an error if the text is not valid JSON
 
 
-# Check Gemini's answer and tidy it up. Raises ValueError if something is wrong.
-def validate_result(result):
+# Lowercase and reduce text to plain words, so quotes can be matched despite punctuation,
+# curly quotes or line breaks.
+def plain_words(text):
+    return " ".join(re.findall(r"[a-z0-9]+", str(text).lower()))
+
+
+# True if the quote really appears in the page text. "..." in a quote marks skipped words:
+# each piece must then appear on its own.
+def quote_in_text(quote, page_plain):
+    pieces = [plain_words(piece) for piece in re.split(r"\.\.\.|…", quote)]
+    pieces = [piece for piece in pieces if piece]
+    return bool(pieces) and all(f" {piece} " in f" {page_plain} " for piece in pieces)
+
+
+# Check one evidence entry. Returns None if it is acceptable, otherwise why it was dropped.
+def evidence_problem(criterion, quote, project_name, page_plain):
+    if not quote:
+        return "no quote"
+    if not quote_in_text(quote, page_plain):
+        return "quote not found in page text"
+    if criterion == "named_project_in_progress":
+        name_words = plain_words(project_name).split()
+        if not name_words:
+            return "no project name"
+        if all(word in GENERIC_PROJECT_WORDS for word in name_words):
+            return f'"{project_name}" is a generic label, not a project name'
+        if plain_words(project_name) not in plain_words(quote):
+            return "project name not in quote"
+    if criterion == "multiple_or_large_projects":
+        words = set(plain_words(quote).split())
+        if not re.search(r"\d", quote) and not words & NUMBER_WORDS and "," not in quote:
+            return "no number or named list"
+    return None
+
+
+# Turn Gemini's evidence list into (fit_score, score_reason, dropped).
+# Only evidence whose quote is really in the page text earns points.
+def score_from_evidence(evidence, page_text):
+    if not isinstance(evidence, list):
+        raise ValueError("evidence must be a list")
+    page_plain = plain_words(page_text)
+
+    accepted = {}      # criterion -> quote
+    dropped = []       # "criterion (reason)"
+    for item in evidence:
+        if not isinstance(item, dict):
+            continue
+        criterion = str(item.get("criterion", "")).strip()
+        quote = str(item.get("quote") or "").strip().strip('"“”')
+        if criterion not in SCORE_RULES or criterion in accepted:
+            continue
+        problem = evidence_problem(criterion, quote, item.get("project_name") or "", page_plain)
+        if problem:
+            dropped.append(f"{criterion} ({problem})")
+        else:
+            accepted[criterion] = quote
+
+    # Avoid contradictions and double penalties.
+    if "named_project_in_progress" in accepted:
+        accepted.pop("only_operates_finished_building", None)
+    if "only_operates_finished_building" in accepted:
+        accepted.pop("mostly_completed_inventory", None)
+
+    total = 0
+    lines = []
+    for criterion, (points, label) in SCORE_RULES.items():   # keep rubric order
+        if criterion in accepted:
+            total += points
+            lines.append(f'{points:+d} {label}: "{accepted[criterion]}"')
+    if not lines:
+        lines.append("No points: no clear evidence in the website text.")
+
+    score = max(1, min(10, total))
+    return score, "\n".join(lines), dropped
+
+
+# Check Gemini's answer, tidy it up and work out the score. Raises ValueError if something is wrong.
+# Returns (result, dropped_evidence).
+def validate_result(result, page_text):
     if not isinstance(result, dict):
         raise ValueError("response is not a JSON object")
 
@@ -103,45 +228,92 @@ def validate_result(result):
     if missing:
         raise ValueError(f"missing fields: {', '.join(missing)}")
 
-    # fit_score must be a whole number from 1 to 10 (accept "7" as well as 7).
-    score = result["fit_score"]
-    if isinstance(score, str) and score.strip().isdigit():
-        score = int(score.strip())
-    if isinstance(score, bool) or not isinstance(score, int) or not 1 <= score <= 10:
-        raise ValueError(f"fit_score must be an integer 1-10, got {result['fit_score']!r}")
-    result["fit_score"] = score
-
-    # Gemini sometimes returns score_reason as a list of lines: join them into one text.
-    if isinstance(result["score_reason"], list):
-        result["score_reason"] = "\n".join(str(line) for line in result["score_reason"])
-
-    # Every other field must be non-empty text.
-    for field in REQUIRED_FIELDS:
-        if field == "fit_score":
-            continue
+    # Every text field must be non-empty text.
+    for field in TEXT_FIELDS:
         value = result[field]
         if not isinstance(value, str) or not value.strip():
             raise ValueError(f"{field} is empty or not text")
         result[field] = value.strip()
 
-    # Make sure the email is signed off correctly.
-    if not result["email_draft"].endswith(SENDER_SIGNATURE):
-        result["email_draft"] += "\n\n" + SENDER_SIGNATURE
+    # Tidy the subject: no "Subject:" prefix, no wrapping quotes.
+    subject = re.sub(r"^subject:\s*", "", result["email_subject"], flags=re.IGNORECASE)
+    result["email_subject"] = subject.strip().strip('"“”').strip()
 
-    return result
+    # Gemini was told not to sign off; remove the signature if it added one anyway.
+    body = result["email_draft"]
+    if body.endswith(SENDER_SIGNATURE):
+        body = body[: -len(SENDER_SIGNATURE)].rstrip()
+    result["email_draft"] = body
+
+    score, reason, dropped = score_from_evidence(result["evidence"], page_text)
+    result["fit_score"] = score
+    result["score_reason"] = reason
+    return result, dropped
+
+
+# Count words the simple way: anything between spaces.
+def count_words(text):
+    return len(text.split())
+
+
+# Check the email against the rules. Returns a list of problems (empty if all is fine).
+# result["email_draft"] is the body only, without the signature.
+def email_problems(result):
+    subject = result["email_subject"]
+    body = result["email_draft"]
+    problems = []
+
+    subject_words = count_words(subject)
+    if subject_words > MAX_SUBJECT_WORDS:
+        problems.append(f"subject has {subject_words} words (max {MAX_SUBJECT_WORDS})")
+    elif subject_words < MIN_SUBJECT_WORDS:
+        problems.append(f"subject has {subject_words} words (min {MIN_SUBJECT_WORDS})")
+    if "3d walkthrough" in subject.lower():
+        problems.append('subject contains "3D walkthroughs"')
+
+    body_words = count_words(body)
+    if body_words > MAX_EMAIL_WORDS:
+        problems.append(f"email has {body_words} words (max {MAX_EMAIL_WORDS}, excluding signature)")
+
+    if not body.startswith(GREETING):
+        problems.append(f'email does not start with "{GREETING}"')
+
+    text = f"{subject}\n{body}".lower()
+    found = [phrase for phrase in BANNED_PHRASES if phrase in text]
+    if found:
+        problems.append("banned phrase: " + ", ".join(f'"{phrase}"' for phrase in found))
+
+    # Copied the offer sentence? Look for a long run of its words in the email.
+    offer_words = plain_words(SILICON_BRICKS_OFFER).split()
+    body_plain = f" {plain_words(body)} "
+    for i in range(len(offer_words) - OFFER_COPY_RUN + 1):
+        if f" {' '.join(offer_words[i:i + OFFER_COPY_RUN])} " in body_plain:
+            problems.append("copies the offer sentence word for word")
+            break
+
+    return problems
+
+
+# The note sent on the retry: what was wrong, and the draft that was wrong.
+def build_fix_note(problems, result):
+    lines = [f"- {problem}" for problem in problems]
+    lines.append(f'Previous subject: {result["email_subject"]}')
+    lines.append(f'Previous email:\n{result["email_draft"]}')
+    return "\n".join(lines)
 
 
 # Save Gemini's fields for one lead and mark it as drafted.
-def save_draft(conn, lead_id, result):
+def save_draft(conn, lead_id, result, notes=None):
+    email = result["email_draft"] + "\n\n" + SENDER_SIGNATURE
     conn.execute(
         """
         UPDATE leads
         SET research_summary = ?, fit_score = ?, score_reason = ?, angle = ?,
-            email_subject = ?, email_draft = ?, status = 'drafted', notes = NULL
+            email_subject = ?, email_draft = ?, status = 'drafted', notes = ?
         WHERE id = ?
         """,
         (result["research_summary"], result["fit_score"], result["score_reason"],
-         result["angle"], result["email_subject"], result["email_draft"], lead_id),
+         result["angle"], result["email_subject"], email, notes, lead_id),
     )
     conn.commit()
 
@@ -221,7 +393,7 @@ def main():
         called_ai_before = True
 
         try:
-            result = validate_result(ask_gemini(client, lead))
+            result, dropped = validate_result(ask_gemini(client, lead), lead["page_text"])
         except Exception as error:
             # Bad JSON, missing fields, API errors: record it and move on to the next lead.
             message = f"AI failed: {type(error).__name__}: {str(error)[:200]}"
@@ -229,8 +401,30 @@ def main():
             print(f"    -> ai_failed ({message})")
             continue
 
-        save_draft(conn, lead["id"], result)
-        print(f"    -> drafted (fit score {result['fit_score']})")
+        # Email breaks a rule: retry once, telling Gemini what to fix.
+        problems = email_problems(result)
+        if problems:
+            print(f"    -> retrying ({'; '.join(problems)})")
+            time.sleep(DELAY_SECONDS)
+            try:
+                fix_note = build_fix_note(problems, result)
+                result, dropped = validate_result(ask_gemini(client, lead, fix_note), lead["page_text"])
+                problems = email_problems(result)
+            except Exception as error:
+                # The retry itself failed: keep the first draft and its problems.
+                print(f"    -> retry failed ({type(error).__name__}), keeping first draft")
+
+        notes = []
+        if problems:
+            notes.append("needs edit: " + "; ".join(problems))
+        if dropped:
+            notes.append("evidence not counted: " + "; ".join(dropped))
+        save_draft(conn, lead["id"], result, " | ".join(notes) or None)
+
+        status = f"fit score {result['fit_score']}"
+        if problems:
+            status += ", needs edit"
+        print(f"    -> drafted ({status})")
 
     print_table(conn, [lead["id"] for lead in leads])
     conn.close()
